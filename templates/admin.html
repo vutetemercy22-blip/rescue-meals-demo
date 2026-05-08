@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+{% set title = "Admin Dashboard - Rescue Meals" %}
+
+{% block content %}
+
+<section class="dashboard-hero">
+    <div>
+        <p class="dashboard-tag">Business Intelligence Dashboard</p>
+        <h2>Rescue Meals Admin Dashboard</h2>
+        <p class="dashboard-subtitle">
+            Monitor outlet activity, reservations, revenue recovery, customer savings,
+            low-stock deals, charity deals, student deals and urgent pickup deals.
+        </p>
+    </div>
+
+    <div class="dashboard-hero-box">
+        <p class="hero-box-label">Recovered Sales Value</p>
+        <h3>${{ "%.2f"|format(total_sales_value) }}</h3>
+        <span>From {{ total_reservations }} reservation(s)</span>
+    </div>
+</section>
+
+<section class="stats-grid">
+    <div class="stat-card stat-card-primary">
+        <div class="stat-card-top">
+            <span class="stat-label">Total Deals</span>
+            <span class="stat-icon">📦</span>
+        </div>
+        <h3>{{ total_deals }}</h3>
+        <p>All posted deals across outlets</p>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-top">
+            <span class="stat-label">Active Deals</span>
+            <span class="stat-icon">✅</span>
+        </div>
+        <h3>{{ active_deals }}</h3>
+        <p>Deals currently available</p>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-top">
+            <span class="stat-label">Reservations</span>
+            <span class="stat-icon">🛒</span>
+        </div>
+        <h3>{{ total_reservations }}</h3>
+        <p>Customer reservations made</p>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-top">
+            <span class="stat-label">Customer Savings</span>
+            <span class="stat-icon">💸</span>
+        </div>
+        <h3>${{ "%.2f"|format(total_customer_savings) }}</h3>
+        <p>Total savings generated</p>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-top">
+            <span class="stat-label">Verified Outlets</span>
+            <span class="stat-icon">🛡️</span>
+        </div>
+        <h3>{{ verified_outlets }}</h3>
+        <p>Outlets marked as verified</p>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-top">
+            <span class="stat-label">Low Stock Alerts</span>
+            <span class="stat-icon">⚠️</span>
+        </div>
+        <h3>{{ low_stock_deals|length }}</h3>
+        <p>Deals with 5 or fewer units left</p>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-top">
+            <span class="stat-label">Charity Deals</span>
+            <span class="stat-icon">🤝</span>
+        </div>
+        <h3>{{ charity_deals }}</h3>
+        <p>Deals for donation support</p>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-top">
+            <span class="stat-label">Student Deals</span>
+            <span class="stat-icon">🎓</span>
+        </div>
+        <h3>{{ student_deals }}</h3>
+        <p>Deals targeting students</p>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-top">
+            <span class="stat-label">Urgent Deals</span>
+            <span class="stat-icon">⚡</span>
+        </div>
+        <h3>{{ urgent_deals }}</h3>
+        <p>Last-minute pickup listings</p>
+    </div>
+</section>
+
+<section class="admin-panels">
+    <div class="panel panel-large">
+        <div class="panel-header">
+            <h3>Operational Overview</h3>
+            <span class="panel-badge">Live Summary</span>
+        </div>
+
+        <div class="insight-list">
+            <div class="insight-item">
+                <span class="insight-title">Revenue Recovered</span>
+                <strong>${{ "%.2f"|format(total_sales_value) }}</strong>
+            </div>
+
+            <div class="insight-item">
+                <span class="insight-title">Customer Savings</span>
+                <strong>${{ "%.2f"|format(total_customer_savings) }}</strong>
+            </div>
+
+            <div class="insight-item">
+                <span class="insight-title">Active Listings</span>
+                <strong>{{ active_deals }}</strong>
+            </div>
+
+            <div class="insight-item">
+                <span class="insight-title">Sold Out Deals</span>
+                <strong>{{ sold_out_deals }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h3>Category Breakdown</h3>
+            <span class="panel-badge">Inventory Mix</span>
+        </div>
+
+        {% if category_summary %}
+            <div class="mini-list">
+                {% for category, count in category_summary.items() %}
+                    <div class="mini-list-item">
+                        <span>{{ category }}</span>
+                        <strong>{{ count }}</strong>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="muted-text">No categories available yet.</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="admin-panels">
+    <div class="panel panel-large">
+        <div class="panel-header">
+            <h3>Low Stock Alerts</h3>
+            <span class="panel-badge warning">Attention Needed</span>
+        </div>
+
+        {% if low_stock_deals %}
+            <div class="alert-list">
+                {% for deal in low_stock_deals %}
+                    <div class="alert-item">
+                        <div>
+                            <strong>{{ deal.item }}</strong>
+                            <p>{{ deal.outlet }} • {{ deal.location }}</p>
+                        </div>
+                        <span class="stock-badge low">{{ deal.quantity }} left</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="muted-text">No low-stock deals at the moment.</p>
+        {% endif %}
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h3>Recent Reservations</h3>
+            <span class="panel-badge success">Latest Activity</span>
+        </div>
+
+        {% if recent_reservations %}
+            <div class="mini-list">
+                {% for item in recent_reservations %}
+                    <div class="mini-list-item vertical">
+                        <div>
+                            <strong>{{ item.customer_name }}</strong>
+                            <p>{{ item.item }} • {{ item.outlet }}</p>
+                        </div>
+                        <small>{{ item.pickup_code }}</small>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="muted-text">No reservations yet.</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="table-card dashboard-table-card">
+    <div class="panel-header">
+        <h3>All Deals</h3>
+        <span class="panel-badge">Master Listing</span>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Outlet</th>
+                <th>Deal</th>
+                <th>Category</th>
+                <th>Safety</th>
+                <th>Normal</th>
+                <th>Deal</th>
+                <th>Qty</th>
+                <th>Urgency</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for deal in deals %}
+                <tr>
+                    <td>{{ deal.id }}</td>
+                    <td>
+                        {{ deal.outlet }}
+                        {% if deal.outlet_verified %}
+                            <br><span class="verified-badge">Verified</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ deal.item }}<br>
+                        <small>{{ deal.product_type }}</small>
+                    </td>
+                    <td>{{ deal.category }}</td>
+                    <td>{{ deal.safety_status }}</td>
+                    <td>${{ "%.2f"|format(deal.normal_price) }}</td>
+                    <td>${{ "%.2f"|format(deal.deal_price) }}</td>
+                    <td>{{ deal.quantity }}</td>
+                    <td>{{ deal.urgency_level }}</td>
+                    <td>
+                        {% if deal.quantity == 0 %}
+                            <span class="status-pill soldout">Sold Out</span>
+                        {% elif deal.quantity <= 5 %}
+                            <span class="status-pill low">Low Stock</span>
+                        {% else %}
+                            <span class="status-pill active">Active</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+{% endblock %}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title or "Rescue Meals" }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<header class="topbar">
+    <a class="brand" href="{{ url_for('home') }}">
+        <div class="logo">RM</div>
+
+        <div>
+            <h1>Rescue Meals</h1>
+            <p>Discounted surplus food and near-expiry products</p>
+        </div>
+    </a>
+
+    <nav>
+        <a href="{{ url_for('home') }}">Marketplace</a>
+        <a href="{{ url_for('outlet') }}">Post Deal</a>
+        <a href="{{ url_for('reservations_page') }}">Reservations</a>
+        <a href="{{ url_for('admin') }}">Admin</a>
+    </nav>
+</header>
+
+<section class="flash-area">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</section>
+
+<main class="container">
+    {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

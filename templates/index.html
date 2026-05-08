@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% set title = "Marketplace - Rescue Meals" %}
+
+{% block content %}
+
+<section class="hero">
+    <div>
+        <p class="dashboard-tag">Zimbabwe-ready surplus food marketplace</p>
+        <h2>Buy safe surplus food and near-expiry products at lower prices</h2>
+        <p>
+            Restaurants, supermarkets, bakeries, coffee shops, beverage shops and community kitchens
+            can sell or donate safe surplus food instead of throwing it away.
+        </p>
+    </div>
+
+    <div class="hero-card">
+        <strong>Example Deal</strong>
+        <p>Sadza plate normal price: $2.00</p>
+        <p>End-of-day deal price: $1.00</p>
+        <p>Urgent pickup price can go as low as $0.50</p>
+    </div>
+</section>
+
+<section class="feature-strip">
+    <div>✅ Food safety status</div>
+    <div>💬 WhatsApp confirmation</div>
+    <div>🎓 Student deals</div>
+    <div>🤝 Charity donations</div>
+    <div>⚡ Urgent pickup deals</div>
+</section>
+
+<form class="filters advanced-filters" method="GET" action="{{ url_for('home') }}">
+    <input
+        type="text"
+        name="search"
+        placeholder="Search sadza, groceries, beverages, outlet, location..."
+        value="{{ search }}"
+    >
+
+    <select name="category">
+        <option value="All" {% if selected_category == "All" %}selected{% endif %}>
+            All Categories
+        </option>
+
+        {% for category in categories %}
+            <option value="{{ category }}" {% if selected_category == category %}selected{% endif %}>
+                {{ category }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <select name="urgency">
+        <option value="All" {% if selected_urgency == "All" %}selected{% endif %}>
+            All Urgency Levels
+        </option>
+
+        {% for level in urgency_levels %}
+            <option value="{{ level }}" {% if selected_urgency == level %}selected{% endif %}>
+                {{ level }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <button type="submit">Search</button>
+</form>
+
+<section class="deal-grid">
+    {% if deals %}
+        {% for deal in deals %}
+            {% set saving = deal.normal_price - deal.deal_price %}
+            {% if deal.normal_price > 0 %}
+                {% set discount = ((saving / deal.normal_price) * 100) | round(0) | int %}
+            {% else %}
+                {% set discount = 100 %}
+            {% endif %}
+
+            <article class="deal-card">
+                <div class="card-header">
+                    <div>
+                        <p class="outlet">
+                            {{ deal.outlet }}
+                            {% if deal.outlet_verified %}
+                                <span class="verified-badge">Verified</span>
+                            {% endif %}
+                        </p>
+                        <h3>{{ deal.item }}</h3>
+                        <span class="category-pill">{{ deal.category }}</span>
+                        <span class="category-pill muted-pill">{{ deal.product_type }}</span>
+                    </div>
+
+                    <span class="badge">{{ discount }}% off</span>
+                </div>
+
+                <p class="description">{{ deal.description }}</p>
+
+                <div class="status-row">
+                    <span class="status-pill active">{{ deal.safety_status }}</span>
+
+                    {% if deal.urgency_level == "Last 30 Minutes" or deal.urgency_level == "Urgent Pickup" %}
+                        <span class="status-pill urgent">{{ deal.urgency_level }}</span>
+                    {% elif deal.urgency_level == "Student Deal" %}
+                        <span class="status-pill student">{{ deal.urgency_level }}</span>
+                    {% elif deal.urgency_level == "Charity" %}
+                        <span class="status-pill charity">{{ deal.urgency_level }}</span>
+                    {% else %}
+                        <span class="status-pill normal">{{ deal.urgency_level }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="price-row">
+                    <div>
+                        <small>Normal price</small>
+                        <strong class="old-price">${{ "%.2f"|format(deal.normal_price) }}</strong>
+                    </div>
+
+                    <div>
+                        <small>Deal price</small>
+                        <strong class="deal-price">${{ "%.2f"|format(deal.deal_price) }}</strong>
+                    </div>
+
+                    <div>
+                        <small>You save</small>
+                        <strong>${{ "%.2f"|format(saving) }}</strong>
+                    </div>
+                </div>
+
+                <div class="meta">
+                    <p><strong>Location:</strong> {{ deal.location }}</p>
+                    <p><strong>Pickup:</strong> {{ deal.pickup_from }} - {{ deal.pickup_to }}</p>
+                    <p><strong>Quantity left:</strong> {{ deal.quantity }}</p>
+                    <p><strong>Payment:</strong> {{ deal.payment_methods }}</p>
+                    <p><strong>Charity option:</strong> {{ deal.charity_option }}</p>
+
+                    {% if deal.best_before_date %}
+                        <p><strong>Best before:</strong> {{ deal.best_before_date }}</p>
+                    {% endif %}
+
+                    {% if deal.expiry_date %}
+                        <p><strong>Expiry date:</strong> {{ deal.expiry_date }}</p>
+                    {% endif %}
+
+                    <p><strong>Sealed status:</strong> {{ deal.sealed_status }}</p>
+                </div>
+
+                <div class="safety">
+                    <strong>Safety instruction:</strong> {{ deal.storage_instruction }}
+                    <br>
+                    <small>Do not buy opened, leaking, spoiled, rotten or unsafe food.</small>
+                </div>
+
+                <form class="reserve-form reserve-form-upgraded" method="POST" action="{{ url_for('reserve', deal_id=deal.id) }}">
+                    <input type="text" name="customer_name" placeholder="Your name">
+                    <input type="text" name="customer_phone" placeholder="Phone number">
+
+                    <select name="payment_method">
+                        <option value="Pay on Collection">Pay on Collection</option>
+                        <option value="Cash">Cash</option>
+                        <option value="USD Cash">USD Cash</option>
+                        <option value="EcoCash">EcoCash</option>
+                        <option value="InnBucks">InnBucks</option>
+                        <option value="Swipe">Swipe</option>
+                        <option value="Free Donation">Free Donation</option>
+                    </select>
+
+                    <button type="submit">Reserve Deal</button>
+                </form>
+            </article>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <h3>No active deals found</h3>
+            <p>Try another search or ask an outlet to post a deal.</p>
+        </div>
+    {% endif %}
+</section>
+
+{% endblock %}

@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% set title = "Post Deal - Rescue Meals" %}
+
+{% block content %}
+
+<section class="page-title">
+    <h2>Outlet: Post a Surplus Food or Near-Expiry Product Deal</h2>
+    <p>
+        Use this form for restaurants, supermarkets, coffee shops, beverage shops,
+        bakeries, student kitchens and charity partners.
+    </p>
+</section>
+
+<form class="form-card" method="POST" action="{{ url_for('add_deal') }}">
+    <h3>Basic Deal Information</h3>
+
+    <div class="form-grid">
+        <label>
+            Outlet name *
+            <input type="text" name="outlet" placeholder="Example: Mbare Eats" required>
+        </label>
+
+        <label>
+            WhatsApp number
+            <input type="text" name="whatsapp_number" placeholder="Example: 263771234567">
+        </label>
+
+        <label>
+            Outlet verification
+            <select name="outlet_verified">
+                <option value="no">Not Verified</option>
+                <option value="yes">Verified Outlet</option>
+            </select>
+        </label>
+
+        <label>
+            Product / deal name *
+            <input type="text" name="item" placeholder="Example: Sadza + Beef Stew" required>
+        </label>
+
+        <label>
+            Category *
+            <select name="category" required>
+                <option value="Meals">Meals</option>
+                <option value="Bakery">Bakery</option>
+                <option value="Supermarkets">Supermarkets</option>
+                <option value="Coffee Shops">Coffee Shops</option>
+                <option value="Shops">Shops</option>
+                <option value="Beverages">Beverages</option>
+                <option value="Groceries">Groceries</option>
+                <option value="Fruit & Veg">Fruit & Veg</option>
+                <option value="Butchery">Butchery</option>
+                <option value="Student Deals">Student Deals</option>
+                <option value="Charity Donations">Charity Donations</option>
+                <option value="Last Minute Deals">Last Minute Deals</option>
+            </select>
+        </label>
+
+        <label>
+            Product type *
+            <select name="product_type" required>
+                <option value="Cooked Meal">Cooked Meal</option>
+                <option value="Bakery Product">Bakery Product</option>
+                <option value="Grocery Basket">Grocery Basket</option>
+                <option value="Beverage Pack">Beverage Pack</option>
+                <option value="Fruit & Veg Pack">Fruit & Veg Pack</option>
+                <option value="Butchery Product">Butchery Product</option>
+                <option value="Coffee Shop Combo">Coffee Shop Combo</option>
+                <option value="Donation Pack">Donation Pack</option>
+                <option value="General Product">General Product</option>
+            </select>
+        </label>
+
+        <label>
+            Location *
+            <input type="text" name="location" placeholder="Example: Harare CBD" required>
+        </label>
+
+        <label>
+            Normal price *
+            <input type="number" name="normal_price" step="0.01" min="0" placeholder="Example: 2.00" required>
+        </label>
+
+        <label>
+            Discount deal price *
+            <input type="number" name="deal_price" step="0.01" min="0" placeholder="Example: 1.00" required>
+        </label>
+
+        <label>
+            Quantity available *
+            <input type="number" name="quantity" min="1" placeholder="Example: 10" required>
+        </label>
+
+        <label>
+            Pickup from
+            <input type="time" name="pickup_from" value="18:00">
+        </label>
+
+        <label>
+            Pickup to
+            <input type="time" name="pickup_to" value="19:00">
+        </label>
+    </div>
+
+    <h3>Safety and Expiry Information</h3>
+
+    <div class="form-grid">
+        <label>
+            Food safety status
+            <select name="safety_status">
+                <option value="Prepared Today">Prepared Today</option>
+                <option value="Baked Today">Baked Today</option>
+                <option value="Near Expiry">Near Expiry</option>
+                <option value="Best Before Product">Best Before Product</option>
+                <option value="Sealed Product">Sealed Product</option>
+                <option value="Urgent Pickup">Urgent Pickup</option>
+            </select>
+        </label>
+
+        <label>
+            Best-before date
+            <input type="date" name="best_before_date">
+        </label>
+
+        <label>
+            Expiry date
+            <input type="date" name="expiry_date">
+        </label>
+
+        <label>
+            Sealed status
+            <select name="sealed_status">
+                <option value="Not Applicable">Not Applicable</option>
+                <option value="Sealed Product">Sealed Product</option>
+                <option value="Packed">Packed</option>
+                <option value="Open Tray / Display Food">Open Tray / Display Food</option>
+            </select>
+        </label>
+
+        <label>
+            Urgency level
+            <select name="urgency_level">
+                <option value="Normal Deal">Normal Deal</option>
+                <option value="Today Only">Today Only</option>
+                <option value="Urgent Pickup">Urgent Pickup</option>
+                <option value="Last 30 Minutes">Last 30 Minutes</option>
+                <option value="Student Deal">Student Deal</option>
+                <option value="Charity">Charity</option>
+            </select>
+        </label>
+
+        <label>
+            Charity option
+            <select name="charity_option">
+                <option value="Sell at Discount">Sell at Discount</option>
+                <option value="Donate to Vulnerable People">Donate to Vulnerable People</option>
+                <option value="Donate to Students">Donate to Students</option>
+                <option value="Donate to Children’s Homes">Donate to Children’s Homes</option>
+                <option value="Donate to Churches / Community Kitchens">Donate to Churches / Community Kitchens</option>
+            </select>
+        </label>
+    </div>
+
+    <label>
+        Storage / safety instruction
+        <textarea name="storage_instruction" placeholder="Example: Consume immediately after pickup.">Consume immediately after pickup.</textarea>
+    </label>
+
+    <label>
+        Description
+        <textarea name="description" placeholder="Example: Freshly cooked lunch surplus. Pickup before closing.">Surplus or near-expiry discounted deal.</textarea>
+    </label>
+
+    <h3>Accepted Payment Methods</h3>
+
+    <div class="checkbox-grid">
+        <label><input type="checkbox" name="payment_methods" value="Pay on Collection" checked> Pay on Collection</label>
+        <label><input type="checkbox" name="payment_methods" value="Cash"> Cash</label>
+        <label><input type="checkbox" name="payment_methods" value="USD Cash"> USD Cash</label>
+        <label><input type="checkbox" name="payment_methods" value="EcoCash"> EcoCash</label>
+        <label><input type="checkbox" name="payment_methods" value="InnBucks"> InnBucks</label>
+        <label><input type="checkbox" name="payment_methods" value="Swipe"> Swipe</label>
+        <label><input type="checkbox" name="payment_methods" value="Free Donation"> Free Donation</label>
+    </div>
+
+    <div class="safety large-safety">
+        <strong>Important rule:</strong>
+        Do not post spoiled, rotten, leaking, opened unsafe products, or food that is no longer fit for human consumption.
+    </div>
+
+    <button type="submit" class="primary-button">Post Deal</button>
+</form>
+
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% set title = "Reservations - Rescue Meals" %}
+
+{% block content %}
+
+<section class="page-title">
+    <h2>Reservations</h2>
+    <p>These are the deals that customers have reserved. Each reservation has a pickup code.</p>
+</section>
+
+<section class="summary-grid">
+    <div class="summary-card">
+        <small>Total payable</small>
+        <strong>${{ "%.2f"|format(total_payable) }}</strong>
+    </div>
+
+    <div class="summary-card">
+        <small>Total saved by customers</small>
+        <strong>${{ "%.2f"|format(total_saved) }}</strong>
+    </div>
+
+    <div class="summary-card">
+        <small>Total reservations</small>
+        <strong>{{ reservations|length }}</strong>
+    </div>
+</section>
+
+<section class="table-card">
+    {% if reservations %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Pickup Code</th>
+                    <th>Customer</th>
+                    <th>Deal</th>
+                    <th>Outlet</th>
+                    <th>Price</th>
+                    <th>Payment</th>
+                    <th>Pickup</th>
+                    <th>WhatsApp</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in reservations %}
+                    <tr>
+                        <td><strong>{{ item.pickup_code }}</strong></td>
+
+                        <td>
+                            {{ item.customer_name }}<br>
+                            <small>{{ item.customer_phone }}</small>
+                        </td>
+
+                        <td>
+                            {{ item.item }}<br>
+                            <small>{{ item.category }} • {{ item.product_type }}</small>
+                        </td>
+
+                        <td>{{ item.outlet }}</td>
+                        <td>${{ "%.2f"|format(item.deal_price) }}</td>
+                        <td>{{ item.payment_method }}</td>
+                        <td>{{ item.pickup_from }} - {{ item.pickup_to }}</td>
+
+                        <td>
+                            {% if item.whatsapp_link %}
+                                <a class="whatsapp-button" href="{{ item.whatsapp_link }}" target="_blank">
+                                    Confirm
+                                </a>
+                            {% else %}
+                                <span class="muted-text">No number</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ item.status }}</td>
+
+                        <td>
+                            <form method="POST" action="{{ url_for('cancel_reservation', reservation_id=item.id) }}">
+                                <button class="danger-button" type="submit">Cancel</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="empty-state">
+            <h3>No reservations yet</h3>
+            <p>Go to the marketplace and reserve a deal.</p>
+        </div>
+    {% endif %}
+</section>
+
+{% endblock %}
